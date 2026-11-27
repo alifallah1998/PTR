@@ -1,3 +1,4 @@
+<?php
 function ptr_render_exam_page(WP_Post $post, string $view) {
     $practice_id = $post->ID;
     $time_limit = (int)get_field('reading_time_limit', $practice_id) ?: 35;
