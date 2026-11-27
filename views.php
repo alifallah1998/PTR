@@ -612,29 +612,18 @@ function ptr_render_exam_page(WP_Post $post, string $view) {
     }
     applyTimerVisibility(loadTimerVisibility());
 
-    // Allow a safe, tiny subset of HTML. Everything else is escaped.
-function safePassageHtml(raw) {
-  var s = String(raw == null ? '' : raw);
-
-  // 1) Escape EVERYTHING first (this neutralizes any malicious markup)
-  s = escHtml(s);
-
-  // 2) Re-allow a small whitelist of tags by un-escaping them
-  //    (we escaped first, so only these exact tokens come back as tags)
-  s = s
-    .replace(/&lt;(\/?)(b|strong|i|em|u|sup|sub|br|span)(\s*\/?)&gt;/gi, '<$1$2$3>')
-    // re-allow a class attr on span only, for your slot markers if needed
-    .replace(/&lt;span class=&quot;([a-z0-9 _-]+)&quot;&gt;/gi, '<span class="$1">')
-    .replace(/&lt;\/span&gt;/gi, '</span>');
-
-  // 3) Slot markers -> spans (as before)
-  s = s.replace(/\[(\d+)\]/g, '<span class="slot-marker">[$1]</span>');
-
-  // 4) Turn single newlines into <br> (but only where they remain as text)
-  s = s.replace(/\r\n?/g, '\n').replace(/\n/g, '<br>');
-
-  return s;
-}
+       function renderPassage(passage) {
+      var paragraphs = passage.paragraphs && passage.paragraphs.length
+        ? passage.paragraphs
+        : (passage.body ? passage.body.split(/\n\s*\n/) : []);
+      var html = '<h2>' + escHtml(passage.title || '') + '</h2><div class="passage-body">';
+      paragraphs.forEach(function (p) {
+        var safe = String(p).replace(/\[(\d+)\]/g, '<span class="slot-marker">[$1]</span>');
+        html += '<p>' + safe + '</p>';
+      });
+      html += '</div>';
+      passagePane.innerHTML = html;
+    }
 
     function buildCwWidget(key, blankIdx, missingLen, currentValue) {
       var widthStyle = 'width:' + missingLen + 'ch;';
